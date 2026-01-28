@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
+}
+
+:root {
+  /* Apple Official Website Palette - 2025 Style */
+  --background: #f5f5f7;
+  /* Signature Light Grey */
+  --foreground: #1d1d1f;
+  /* SF Black */
+
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+
+  --primary: #0071e3;
+  /* Classic Apple Blue */
+  --primary-foreground: #ffffff;
+
+  --secondary: #f5f5f7;
+  --secondary-foreground: #1d1d1f;
+
+  --muted: #f5f5f7;
+  --muted-foreground: #86868b;
+
+  --accent: #f5f5f7;
+  --accent-foreground: #1d1d1f;
+
+  --destructive: #ff3b30;
+  --destructive-foreground: #ffffff;
+
+  --border: transparent;
+  /* "No Borders" Philosophy */
+  --input: #e5e5ea;
+  --ring: #0071e3;
+
+  --radius: 2rem;
+  /* 32px Super Round */
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #f5f5f7;
+
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+
+  --popover: #1c1c1e;
+  --popover-foreground: #f5f5f7;
+
+  --primary: #2997ff;
+  /* Apple Dark Mode Blue */
+  --primary-foreground: #ffffff;
+
+  --secondary: #1c1c1e;
+  --secondary-foreground: #f5f5f7;
+
+  --muted: #1c1c1e;
+  --muted-foreground: #98989d;
+
+  --accent: #1c1c1e;
+  --accent-foreground: #f5f5f7;
+
+  --destructive: #ff453a;
+  --destructive-foreground: #ffffff;
+
+  --border: #38383a;
+  --input: #38383a;
+  --ring: #2997ff;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* SF Pro Stack */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  /* Tight tracking for modern feel */
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.5s cubic-bezier(0.32, 0.72, 0, 1), color 0.5s ease;
+}
+
+/* Redefine Glass as "Surface" */
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: none;
+}
+
+.dark .glass {
+  background: rgba(28, 28, 30, 0.8);
+  border: none;
+}
+
+/* The Apple "Tile" / Surface */
+.glass-card {
+  @apply rounded-[32px] transition-all duration-500 ease-out;
+  background: var(--card);
+  border: none;
+  /* No borders */
+  /* Deep, luxurious shadow */
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.05),
+    0 0 10px rgba(0, 0, 0, 0.02);
+}
+
+.glass-card:hover {
+  transform: scale(1.002);
+  box-shadow:
+    0 40px 80px -12px rgba(0, 0, 0, 0.08),
+    0 0 20px rgba(0, 0, 0, 0.03);
+}
+
+.dark .glass-card {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  /* Very subtle border for dark mode depth */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Invisible Scrollbar */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+/* Force Hide Next.js Dev Indicator (The "Black N Button") */
+/* This is a visual override for development environment */
+[data-nextjs-toast],
+[data-nextjs-dialog-overlay],
+nextjs-portal,
+#nextjs-dev-indicator {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

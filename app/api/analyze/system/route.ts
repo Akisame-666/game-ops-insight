@@ -20,9 +20,27 @@ export async function POST(request: Request) {
             );
         }
 
+        // Context Injection
+        const { getProjectKnowledge } = await import('@/lib/storage');
+        const knowledgeItems = getProjectKnowledge(projectId);
+
+        let contextPrompt = '';
+        if (knowledgeItems.length > 0) {
+            contextPrompt = `\n\n**项目已知情报 (Project Context)**：\n请参考以下关于游戏《${gameName}》的已知资料进行分析：\n`;
+            knowledgeItems.forEach((item) => {
+                contextPrompt += `\n[资料: ${item.title}] (类型: ${item.category} - ${item.tags.join(', ')}):\n${item.content.substring(0, 2000)}\n`;
+            });
+            contextPrompt += `\n(情报引用结束)\n`;
+        }
+
         const systemPrompt = `
 你是一位资深游戏系统策划专家，精通《GameRes 游资网》等专业游戏分析文章的风格。
 你的任务是对游戏《${gameName}》进行深度系统拆解。
+${contextPrompt}
+
+**引用规范**：
+- 分析过程中如果引用了“项目已知情报”，请直接在括号中注明资料标题，例如：*(来源: wiki_hero)*。
+- **禁止**使用 "资料1"、"资料2" 这种无意义的数字编号。
 
 **核心指令**：
 - 第一行必须输出报告标题，格式必须为：\`#Title: 标题内容\`。

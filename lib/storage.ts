@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { Project, AnalysisResult, AnalysisType } from '@/types';
+import { Project, AnalysisResult, AnalysisType, KnowledgeItem } from '@/types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const PROJECTS_FILE = path.join(DATA_DIR, 'projects.json');
@@ -29,13 +29,15 @@ export function saveProjects(projects: Project[]): void {
     fs.writeFileSync(PROJECTS_FILE, JSON.stringify(projects, null, 2));
 }
 
-export function addProject(name: string): Project {
+// === Project Operations ===
+export function createProject(name: string): Project {
     const projects = getProjects();
     const newProject: Project = {
         id: crypto.randomUUID(),
         name,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        knowledge: [], // Initialize empty
     };
     projects.push(newProject);
     saveProjects(projects);
@@ -47,24 +49,91 @@ export function getProjectById(id: string): Project | undefined {
     return projects.find((p) => p.id === id);
 }
 
-export function updateProject(id: string, updates: Partial<Project>): Project | undefined {
+export function updateProject(id: string, updates: Partial<Project>): boolean {
     const projects = getProjects();
     const index = projects.findIndex((p) => p.id === id);
-    if (index === -1) return undefined;
-
-    const updatedProject = { ...projects[index], ...updates, updatedAt: new Date().toISOString() };
-    projects[index] = updatedProject;
-    saveProjects(projects);
-    return updatedProject;
+    if (index !== -1) {
+        projects[index] = { ...projects[index], ...updates };
+        saveProjects(projects);
+        return true;
+    }
+    return false;
 }
 
 export function deleteProject(id: string): boolean {
-    const projects = getProjects();
-    const filteredProjects = projects.filter((p) => p.id !== id);
-    if (filteredProjects.length === projects.length) return false;
+    let projects = getProjects();
+    const initialLength = projects.length;
+    projects = projects.filter((p) => p.id !== id);
+    if (projects.length < initialLength) {
+        saveProjects(projects);
+        return true;
+    }
+    return false;
+}
 
-    saveProjects(filteredProjects);
-    return true;
+// === Knowledge Base Operations ===
+
+export function getProjectKnowledge(projectId: string): KnowledgeItem[] {
+    const project = getProjectById(projectId);
+    return project?.knowledge || [];
+}
+
+export function addKnowledge(projectId: string, item: Omit<KnowledgeItem, 'id' | 'createdAt' | 'updatedAt'>): KnowledgeItem {
+    const projects = getProjects();
+    const projectIndex = projects.findIndex((p: Project) => p.id === projectId);
+
+    if (projectIndex === -1) throw new Error('Project not found');
+
+    const newItem: KnowledgeItem = {
+        ...item,
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    };
+
+    if (!projects[projectIndex].knowledge) {
+        projects[projectIndex].knowledge = [];
+    }
+
+    projects[projectIndex].knowledge!.push(newItem);
+    saveProjects(projects);
+    return newItem;
+}
+
+export function deleteKnowledge(projectId: string, knowledgeId: string): boolean {
+    const projects = getProjects();
+    const projectIndex = projects.findIndex((p: Project) => p.id === projectId);
+
+    if (projectIndex === -1 || !projects[projectIndex].knowledge) return false;
+
+    const initialLength = projects[projectIndex].knowledge!.length;
+    projects[projectIndex].knowledge = projects[projectIndex].knowledge!.filter(k => k.id !== knowledgeId);
+
+    if (projects[projectIndex].knowledge!.length < initialLength) {
+        saveProjects(projects);
+        return true;
+    }
+    return false;
+}
+
+export function updateKnowledge(projectId: string, knowledgeId: string, updates: Partial<KnowledgeItem>): KnowledgeItem | null {
+    const projects = getProjects();
+    const projectIndex = projects.findIndex((p: Project) => p.id === projectId);
+
+    if (projectIndex === -1 || !projects[projectIndex].knowledge) return null;
+
+    const kIndex = projects[projectIndex].knowledge!.findIndex(k => k.id === knowledgeId);
+    if (kIndex === -1) return null;
+
+    const updatedItem = {
+        ...projects[projectIndex].knowledge![kIndex],
+        ...updates,
+        updatedAt: new Date().toISOString()
+    };
+
+    projects[projectIndex].knowledge![kIndex] = updatedItem;
+    saveProjects(projects);
+    return updatedItem;
 }
 
 // --- Analysis Storage ---

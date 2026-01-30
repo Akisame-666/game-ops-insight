@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Plus, ArrowRight, Pin, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Plus, Pin, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Project } from '@/types';
 import { cn } from '@/lib/utils';
 
 export default function Home() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [newProjectName, setNewProjectName] = useState('');
@@ -169,37 +170,40 @@ export default function Home() {
             ) : (
               <div className="grid gap-4">
                 {projects.map((project) => (
-                  <div key={project.id} className="group glass border border-border/50 hover:border-primary/50 rounded-xl p-5 transition-all hover:bg-secondary/30 flex items-center justify-between">
-                    <Link href={`/projects/${project.id}/system`} className="flex-1">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-medium group-hover:text-primary transition-colors">{project.name}</h3>
-                          {project.isPinned && <Pin size={14} className="text-primary fill-primary" />}
+                  <div
+                    key={project.id}
+                    onClick={() => router.push(`/projects/${project.id}/system`)}
+                    className="group glass border border-border/50 hover:border-primary/50 rounded-xl transition-all hover:bg-secondary/30 relative overflow-hidden cursor-pointer"
+                  >
+                    <div className="block p-5 w-full h-full">
+                      <div className="flex items-center justify-between pr-24">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-lg font-medium group-hover:text-primary transition-colors">{project.name}</h3>
+                            {project.isPinned && <Pin size={14} className="text-primary fill-primary" />}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            创建于 {new Date(project.createdAt).toLocaleDateString()}
+                          </p>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          创建于 {new Date(project.createdAt).toLocaleDateString()}
-                        </p>
                       </div>
-                    </Link>
+                    </div>
 
-                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity bg-background/50 backdrop-blur-sm rounded-full p-1 border border-border/50 shadow-sm">
                       <button
                         onClick={(e) => handlePin(e, project.id, !project.isPinned)}
                         className={cn("p-2 rounded-full hover:bg-secondary transition-colors", project.isPinned ? "text-primary" : "text-muted-foreground hover:text-primary")}
                         title={project.isPinned ? "取消置顶" : "置顶项目"}
                       >
-                        <Pin size={18} className={cn(project.isPinned && "fill-primary")} />
+                        <Pin size={16} className={cn(project.isPinned && "fill-primary")} />
                       </button>
                       <button
                         onClick={(e) => handleDelete(e, project.id)}
                         className="p-2 rounded-full hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
                         title="删除项目"
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={16} />
                       </button>
-                      <Link href={`/projects/${project.id}/system`} className="p-2 text-muted-foreground hover:text-primary">
-                        <ArrowRight size={20} />
-                      </Link>
                     </div>
                   </div>
                 ))}

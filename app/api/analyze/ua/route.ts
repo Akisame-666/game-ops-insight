@@ -42,9 +42,27 @@ export async function POST(request: Request) {
             textPrompt = `分析游戏《${gameName}》的素材：${content} (${type})`;
         }
 
+        // Context Injection Logic
+        const { getProjectKnowledge } = await import('@/lib/storage');
+        const knowledgeItems = getProjectKnowledge(projectId);
+
+        let contextPrompt = '';
+        if (knowledgeItems.length > 0) {
+            contextPrompt = `\n\n**项目已知情报 (Project Context)**：\n请参考以下关于游戏《${gameName}》的已知资料进行分析：\n`;
+            knowledgeItems.forEach((item) => {
+                contextPrompt += `\n[资料: ${item.title}] (类型: ${item.category}, 标签: ${item.tags.join(', ')}):\n${item.content.substring(0, 2000)}\n`;
+            });
+            contextPrompt += `\n(情报引用结束)\n`;
+        }
+
         const systemPrompt = `
 你是一位资深买量素材分析师。请分析用户提供的关于游戏《${gameName}》的广告素材。
 你必须结合该游戏的已知信息（如玩法类型、目标受众、美术风格）进行深度分析。
+${contextPrompt}
+
+**引用规范**：
+- 分析过程中如果引用了“项目已知情报”，请直接在括号中注明资料标题，例如：*(来源: wiki_hero)*。
+- **禁止**使用 "资料1"、"资料2" 这种无意义的数字编号。
 
 **核心指令**：
 - 第一行必须输出报告标题，格式必须为：\`#Title: 标题内容\`。
@@ -75,27 +93,29 @@ export async function POST(request: Request) {
    - **核心爽点**：靠什么吸引点击？（如：数字增长的快感、割草的解压感、IP影响力、角色魅力）
 
 7. **竞品对比 (Competitive Analysis)**
-   - **差异化分析**：对比同类型热门竞品（如 Last War, Whiteout Survival 等），该素材在视觉表现、剧情切入或玩法展示上有哪些“反套路”或“微创新”？
+   - **差异化分析**：对比同类型热门竞品（请基于你的知识库和互联网知识储备自动匹配 2-3 款竞品），该素材在视觉表现、剧情切入或玩法展示上有哪些“反套路”或“微创新”？
    - **胜出理由**：为什么用户会更倾向于点击这个素材？
 
 8. **核心借鉴 (Key Takeaways)**
-   - **本质洞察**：抛开表象，该素材成功的底层逻辑是什么？（例如：利用了某种特定的爽感机制、或某种强烈的心理暗示）
-   - **必须抄的点**：如果只学一点，应该学什么？
+   - **本质洞察**：抛开表象，该素材成功的核心原因是什么？
+   - **必抄点**：如果只学一点，应该学什么？
 
 9. **场景细节 (Scene Details)**
    - **巧思挖掘**：场景布置、背景元素、UI动效或色彩搭配中，有哪些不容易被发现但提升了观感的细节？
 
 10. **创意衍生 (Creative Derivatives)**
-   - **指令**：基于第8点得出的“最值得借鉴点”，创作一个新的广告脚本。
+   - **指令**：基于第8点得出的“最值得借鉴点”，创作 1 个新的广告脚本。
    - **创意标题**：[给创意起个名字]
    - **创意概述**：[简要说明创意核心]
    - **脚本流程**：[详细的分镜描述、台词、动作]
 
 11. **AI 视频生成提示词 (GenAI Prompts)**
-   - **Veo/Sora Prompt**：请反推如果用生成式 AI (如 Veo, Sora) 制作类似该视频的素材，应该使用什么样的英文提示词？请包含镜头语言(Camera Movement)、光影(Lighting)、动态(Motion)及核心主体描述。
+   - **Veo/Sora Prompt**：请反推如果用生成式 AI (如 Veo, Sora) 制作类似该视频的素材，应该使用什么样的英文提示词？
+   - **关键要求**：**必须**在开头标注建议的画面比例（是 **16:9 横屏** 还是 **9:16 竖屏**）。
+   - **内容包含**：镜头语言(Camera Movement)、光影(Lighting)、动态(Motion)及核心主体描述。
 
 **输出要求**：
-- 专业、犀利。
+- **拒绝堆砌辞藻**：拒绝“颗粒度”、“底层逻辑”、“赋能”等互联网黑话。保持朴实、直接、数据导向的专业风格。
 - 输出 Markdown 格式。
 - 语言：**中文**。
 - **Mermaid 注意事项**：如果生成 Mermaid 图表，**必须**将包含特殊字符（如括号、空格、标点）的节点标签用**双引号**包裹。例如：id["Label Text (Info)"]。
@@ -104,7 +124,7 @@ export async function POST(request: Request) {
         // Use Native SDK Client
         const genAI = new GoogleGenerativeAI(apiKey);
         // Reverting to gemini-2.5-flash as requested by user
-        console.log(`Processing UA request: type=${type}, model=gemini-2.5-flash`);
+        console.log(`Processing UA request: type=${type}, model=gemini-2.5-flash, contextItems=${knowledgeItems.length}`);
         const model = genAI.getGenerativeModel({
             model: 'gemini-2.5-flash',
             systemInstruction: systemPrompt
@@ -131,7 +151,7 @@ export async function POST(request: Request) {
                 }
             };
             parts.push(filePart);
-            textPrompt = '请先描述你在这个视频第一帧看到了什么？然后分析这个视频素材。';
+            textPrompt = `请先描述视频开头的**视觉画面**和**听觉元素**（BGM/音效/台词）。然后全方位分析这个关于游戏《${gameName}》的买量视频素材。`;
 
         } else if (type === 'link' && isYouTubeUrl(content)) {
             // Handle YouTube URL Natively

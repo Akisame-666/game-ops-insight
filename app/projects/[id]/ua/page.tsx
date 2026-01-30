@@ -222,7 +222,7 @@ export default function UAAnalysisPage() {
                         <div className="space-y-1 flex-shrink-0">
                             <h2 className="text-3xl font-bold tracking-tight">买量素材分析 (UA Creative)</h2>
                             <p className="text-muted-foreground">
-                                拆解高转化广告素材，分析“黄金3秒”吸量原理及留存钩子。
+                                快速拆解爆款素材，多维度分析产出素材报告。
                             </p>
                         </div>
                         <div className="glass-card p-6 space-y-6 flex flex-col h-fit">
@@ -248,7 +248,7 @@ export default function UAAnalysisPage() {
 
                             {activeTab === 'link' ? (
                                 <div className="space-y-2">
-                                    <label className="text-sm text-muted-foreground">广告链接 (TikTok/YouTube/FB)</label>
+                                    <label className="text-sm text-muted-foreground">目前 Google API 仅支持分析 YouTube 链接</label>
 
                                     {/* Dynamic Warning/Success Message */}
                                     {adLink && (
@@ -276,7 +276,7 @@ export default function UAAnalysisPage() {
                                         type="text"
                                         value={adLink}
                                         onChange={(e) => setAdLink(e.target.value)}
-                                        placeholder="粘贴 YouTube 链接或其它..."
+                                        placeholder="粘贴 YouTube 链接到此处"
                                         className="w-full bg-secondary/30 border border-border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm"
                                     />
                                 </div>
@@ -356,7 +356,7 @@ export default function UAAnalysisPage() {
                                     <div className="absolute inset-0 border-t-2 border-green-500 rounded-full animate-spin"></div>
                                     <div className="absolute inset-2 border-t-2 border-emerald-300 rounded-full animate-spin reverse-spin"></div>
                                 </div>
-                                <p className="animate-pulse text-sm">正在识别黄金 3 秒...</p>
+                                <p className="animate-pulse text-sm">正在使用当前模型 model=Gemini 2.5 Flash 分析中，请稍等…</p>
                             </div>
                         ) : result ? (
                             <MarkdownRenderer

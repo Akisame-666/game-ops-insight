@@ -5,7 +5,8 @@ import {
     Gamepad2,
     Megaphone,
     Settings,
-    ChevronLeft
+    ChevronLeft,
+    Book
 } from 'lucide-react';
 import { getProjectById } from '@/lib/storage';
 
@@ -31,6 +32,7 @@ export default async function ProjectLayout({
         { name: '系统深度拆解', href: `/projects/${resolvedParams.id}/system`, icon: LayoutDashboard },
         { name: '入局体验分析 (FTUE)', href: `/projects/${resolvedParams.id}/ftue`, icon: Gamepad2 },
         { name: '买量素材分析 (UA)', href: `/projects/${resolvedParams.id}/ua`, icon: Megaphone },
+        { name: '项目知识库 (Knowledge)', href: `/projects/${resolvedParams.id}/knowledge`, icon: Book },
     ];
 
     return (

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getProjects, addProject } from '@/lib/storage';
+import { getProjects, createProject } from '@/lib/storage';
 
 export async function GET() {
     const projects = getProjects();
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
         if (!name) {
             return NextResponse.json({ error: 'Name is required' }, { status: 400 });
         }
-        const newProject = addProject(name);
+        const newProject = createProject(name);
         return NextResponse.json(newProject);
     } catch (error) {
         return NextResponse.json({ error: 'Failed to create project' }, { status: 500 });
